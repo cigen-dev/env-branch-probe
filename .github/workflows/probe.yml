@@ -1,0 +1,31 @@
+# Probe: does an environment's deployment-branch policy still gate its secrets with `deployment: false`?
+# The environment `probe-write` allows only `main`. Its secret PROBE_SECRET is "from-environment"; the
+# repository's PROBE_SECRET is "from-repository". Each job says which one it saw (dummy values).
+name: probe
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  no_deployment:
+    runs-on: ubuntu-latest
+    environment:
+      name: probe-write
+      deployment: false
+    steps:
+      - env:
+          SEEN: ${{ secrets.PROBE_SECRET }}
+        run: echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=${SEEN:-nothing}"
+  with_deployment:
+    runs-on: ubuntu-latest
+    environment: probe-write
+    steps:
+      - env:
+          SEEN: ${{ secrets.PROBE_SECRET }}
+        run: echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=${SEEN:-nothing}"
+  no_environment:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SEEN: ${{ secrets.PROBE_SECRET }}
+        run: echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=${SEEN:-nothing}"
