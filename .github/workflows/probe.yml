@@ -15,17 +15,28 @@ jobs:
     steps:
       - env:
           SEEN: ${{ secrets.PROBE_SECRET }}
-        run: echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=${SEEN:-nothing}"
+        run: case "$SEEN" in from-environment) w=environment ;; from-repository) w=repository ;; "") w=nothing ;; *) w=other ;; esac; echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=$w"
   with_deployment:
     runs-on: ubuntu-latest
     environment: probe-write
     steps:
       - env:
           SEEN: ${{ secrets.PROBE_SECRET }}
-        run: echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=${SEEN:-nothing}"
+        run: case "$SEEN" in from-environment) w=environment ;; from-repository) w=repository ;; "") w=nothing ;; *) w=other ;; esac; echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=$w"
   no_environment:
     runs-on: ubuntu-latest
     steps:
       - env:
           SEEN: ${{ secrets.PROBE_SECRET }}
-        run: echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=${SEEN:-nothing}"
+        run: case "$SEEN" in from-environment) w=environment ;; from-repository) w=repository ;; "") w=nothing ;; *) w=other ;; esac; echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=$w"
+  conditional:
+    # cigen's gate: the environment is named only on a push to the default branch; otherwise the
+    # name is '', which should mean no environment at all (no branch rule, no secrets from it).
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'probe-write' || '' }}
+      deployment: false
+    steps:
+      - env:
+          SEEN: ${{ secrets.PROBE_SECRET }}
+        run: case "$SEEN" in from-environment) w=environment ;; from-repository) w=repository ;; "") w=nothing ;; *) w=other ;; esac; echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=$w"
