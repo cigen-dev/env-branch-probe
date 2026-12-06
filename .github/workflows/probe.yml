@@ -15,17 +15,17 @@ jobs:
     steps:
       - env:
           SEEN: ${{ secrets.PROBE_SECRET }}
-        run: echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=${SEEN:-nothing}"
+        run: case "$SEEN" in from-environment) w=environment ;; from-repository) w=repository ;; "") w=nothing ;; *) w=other ;; esac; echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=$w"
   with_deployment:
     runs-on: ubuntu-latest
     environment: probe-write
     steps:
       - env:
           SEEN: ${{ secrets.PROBE_SECRET }}
-        run: echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=${SEEN:-nothing}"
+        run: case "$SEEN" in from-environment) w=environment ;; from-repository) w=repository ;; "") w=nothing ;; *) w=other ;; esac; echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=$w"
   no_environment:
     runs-on: ubuntu-latest
     steps:
       - env:
           SEEN: ${{ secrets.PROBE_SECRET }}
-        run: echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=${SEEN:-nothing}"
+        run: case "$SEEN" in from-environment) w=environment ;; from-repository) w=repository ;; "") w=nothing ;; *) w=other ;; esac; echo "ref=$GITHUB_REF event=$GITHUB_EVENT_NAME saw=$w"
